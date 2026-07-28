@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { convertLinkToMarkdown, isPdfUrl } from "./link_to_markdown";
 import { ScrapperError } from "./types/internal";
 
@@ -104,10 +104,10 @@ describe("convertLinkToMarkdown", () => {
         expect(result.length).toBeGreaterThan(0);
       } catch (error) {
         if (error instanceof ScrapperError) {
-          expect(error.code).toBeOneOf([
+          expect([
             "ERR_HTTP_REQUEST_FAILED",
             "PDF_MARKDOWN_CONVERSION_FAILED",
-          ]);
+          ]).toContain(error.code);
         } else {
           throw error;
         }

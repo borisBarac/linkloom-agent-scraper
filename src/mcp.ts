@@ -1,4 +1,3 @@
-#!/usr/bin/env bun
 import { parseArgs } from "node:util";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -11,6 +10,7 @@ import { registerRenderTool } from "./mcp/tools/render";
 import { registerScrapeTool } from "./mcp/tools/scrape";
 import { registerSearchTool } from "./mcp/tools/search";
 import { registerTablesTool } from "./mcp/tools/tables";
+import { isMainModule, serveHttp } from "./runtime";
 
 export type McpTransport = "stdio" | "http";
 
@@ -65,7 +65,7 @@ export async function startMcpServer(options: McpServerOptions = {}) {
 
   const host = options.host ?? "127.0.0.1";
   const port = options.port ?? 3000;
-  const httpServer = Bun.serve({
+  const httpServer = serveHttp({
     hostname: host,
     port,
     async fetch(request) {
@@ -91,9 +91,9 @@ export async function startMcpServer(options: McpServerOptions = {}) {
   return httpServer;
 }
 
-if (import.meta.main) {
+if (isMainModule(import.meta.url)) {
   const { values } = parseArgs({
-    args: Bun.argv.slice(2),
+    args: process.argv.slice(2),
     options: {
       transport: { type: "string", default: "stdio" },
       host: { type: "string", default: "127.0.0.1" },

@@ -1,15 +1,15 @@
-import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { existsSync, writeFileSync } from "node:fs";
 import { utimes } from "node:fs/promises";
 import { join } from "node:path";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TEMP_DIR_PATH } from "../../app_config";
+import { writeFile } from "../../runtime";
 import { cleanTempDir, saveToTempDir } from "./file_manager";
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 // Mock timers
-const DateMock = mock(() => Date.now());
 const originalDateNow = Date.now;
 
 beforeEach(() => {
@@ -28,7 +28,7 @@ test("saveToTempDir should save file", () => {
   const fileName = "testfile.txt";
 
   const filePath = saveToTempDir(testData, fileName);
-  expect(filePath).toEndWith(fileName);
+  expect(filePath.endsWith(fileName)).toBe(true);
   expect(existsSync(filePath)).toBe(true);
 });
 
@@ -39,7 +39,7 @@ test("cleanTempDir should remove old files", async () => {
 
   // Create old file with explicit old mtime
 
-  await Bun.write(oldFile, "old content");
+  await writeFile(oldFile, "old content");
   const newAccessTime = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
   const newModificationTime = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
 
@@ -47,7 +47,7 @@ test("cleanTempDir should remove old files", async () => {
   await utimes(oldFile, newAccessTime, newModificationTime);
 
   // Create new file with current time
-  await Bun.write(newFile, "new content");
+  await writeFile(newFile, "new content");
 
   await cleanTempDir(7); // Remove files older than 7 days
   await sleep(200); // Wait for the file system to catch up
@@ -60,7 +60,7 @@ test("cleanTempDir should keep recent files", () => {
   writeFileSync(recentFile, "recent content");
 
   // Mock date: 6 days in future
-  DateMock.mockReturnValue(Date.now() + 6 * 24 * 60 * 60 * 1000);
+  vi.spyOn(Date, "now").mockReturnValue(Date.now() + 6 * 24 * 60 * 60 * 1000);
 
   cleanTempDir(7);
   expect(existsSync(recentFile)).toBe(true);

@@ -10,8 +10,8 @@ const getEnvTimeout = (
 };
 
 const getEnvDebugMode = (): boolean => {
-  const linkloomDebug = Bun.env.LINKLOOM_DEBUG?.toLowerCase();
-  const debug = Bun.env.DEBUG?.toLowerCase();
+  const linkloomDebug = process.env.LINKLOOM_DEBUG?.toLowerCase();
+  const debug = process.env.DEBUG?.toLowerCase();
   const debugNamespaces = debug?.split(",").map((value) => value.trim()) ?? [];
 
   return (
@@ -31,12 +31,12 @@ export const config = {
     tempDirName: "research-crew-scraper",
   },
   timeouts: {
-    pageLoad: getEnvTimeout(Bun.env.PAGE_LOAD_TIMEOUT, 10000),
-    frame: getEnvTimeout(Bun.env.FRAME_TIMEOUT, 5000),
-    pdfDownload: getEnvTimeout(Bun.env.PDF_DOWNLOAD_TIMEOUT, 30000),
+    pageLoad: getEnvTimeout(process.env.PAGE_LOAD_TIMEOUT, 10000),
+    frame: getEnvTimeout(process.env.FRAME_TIMEOUT, 5000),
+    pdfDownload: getEnvTimeout(process.env.PDF_DOWNLOAD_TIMEOUT, 30000),
   },
   debug: getEnvDebugMode(),
-  proxyUrl: Bun.env.PROXY_URL || undefined,
+  proxyUrl: process.env.PROXY_URL || undefined,
 } as const;
 
 export const TEMP_DIR_PATH = join(tmpdir(), config.fileManager.tempDirName);

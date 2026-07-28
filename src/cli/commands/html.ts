@@ -1,4 +1,5 @@
 import { defineCommand } from "citty";
+import { readFileText, stdinText } from "../../runtime";
 import { cleanHtmlToMarkdown } from "../../scraper/data_processing/conversion/html_converter";
 import { writeOutput } from "../output";
 
@@ -34,9 +35,9 @@ export default defineCommand({
     try {
       let html: string;
       if (file) {
-        html = await Bun.file(file).text();
+        html = await readFileText(file);
       } else {
-        html = await new Response(Bun.stdin).text();
+        html = await stdinText();
       }
 
       const markdown = cleanHtmlToMarkdown(html, {

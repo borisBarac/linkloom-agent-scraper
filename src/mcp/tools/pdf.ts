@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { readFileArrayBuffer } from "../../runtime";
 import { convertPdfToMarkdown } from "../../scraper/data_processing/conversion/pdf_converter";
 
 export const registerPdfTool = (server: McpServer): void => {
@@ -26,7 +27,7 @@ export const registerPdfTool = (server: McpServer): void => {
             isError: true,
           };
         }
-        const buffer = Buffer.from(await Bun.file(filePath).arrayBuffer());
+        const buffer = Buffer.from(await readFileArrayBuffer(filePath));
         const markdown = await convertPdfToMarkdown(buffer);
         return { content: [{ type: "text", text: markdown }] };
       } catch (error) {

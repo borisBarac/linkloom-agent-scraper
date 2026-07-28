@@ -1,14 +1,16 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { RUNTIME_CMD, sleep, spawnProcess } from "../runtime";
 
-const CLI_ENTRY = `${import.meta.dir}/../cli.ts`;
-const FIXTURES_DIR = join(import.meta.dir, "__e2e_fixtures__");
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const CLI_ENTRY = join(HERE, "..", "cli.ts");
+const FIXTURES_DIR = join(HERE, "__e2e_fixtures__");
 const PAGE_FIXTURE_PATH = join(FIXTURES_DIR, "page.html");
 const PDF_FIXTURE_PATH = join(FIXTURES_DIR, "sample.pdf");
 
@@ -121,9 +123,10 @@ afterEach(async () => {
 });
 
 async function connectMcpServer() {
+  const [command, ...runtimeArgs] = RUNTIME_CMD;
   const transport = new StdioClientTransport({
-    command: "bun",
-    args: ["run", CLI_ENTRY, "mcp"],
+    command,
+    args: [...runtimeArgs, CLI_ENTRY, "mcp"],
   });
 
   client = new Client({ name: "linkloom-mcp-e2e", version: "0.0.0" });
@@ -238,10 +241,11 @@ describe("MCP server", () => {
 
   it("starts through the CLI and serves tools over Streamable HTTP", async () => {
     const port = await getAvailablePort();
-    const process = Bun.spawn(
+    const [command, ...runtimeArgs] = RUNTIME_CMD;
+    const proc = spawnProcess(
+      command,
       [
-        "bun",
-        "run",
+        ...runtimeArgs,
         CLI_ENTRY,
         "mcp",
         "--transport",
@@ -260,7 +264,7 @@ describe("MCP server", () => {
           healthy = (await fetch(healthUrl)).ok;
           if (healthy) break;
         } catch {
-          await Bun.sleep(50);
+          await sleep(50);
         }
       }
       expect(healthy).toBe(true);
@@ -284,8 +288,8 @@ describe("MCP server", () => {
       ).toBe("## HTTP works");
     } finally {
       await closeMcpClient();
-      process.kill();
-      await process.exited;
+      proc.kill();
+      await proc.exited;
     }
   }, 10000);
 });

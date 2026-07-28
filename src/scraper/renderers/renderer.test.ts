@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
 import type { Browser, Page, Response } from "playwright";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import {
   closeBrowserQuietly,
   closePageQuietly,
@@ -148,7 +148,7 @@ describe("Renderer", () => {
 describe("Renderer lifecycle helpers", () => {
   test("should ignore page close failures", async () => {
     const page = {
-      close: mock().mockRejectedValue(new Error("close failed")),
+      close: vi.fn().mockRejectedValue(new Error("close failed")),
     } as unknown as Page;
 
     await expect(closePageQuietly(page)).resolves.toBeUndefined();
@@ -157,7 +157,7 @@ describe("Renderer lifecycle helpers", () => {
 
   test("should ignore browser close failures", async () => {
     const browser = {
-      close: mock().mockRejectedValue(new Error("close failed")),
+      close: vi.fn().mockRejectedValue(new Error("close failed")),
     } as unknown as Browser;
 
     await expect(closeBrowserQuietly(browser)).resolves.toBeUndefined();
@@ -166,15 +166,15 @@ describe("Renderer lifecycle helpers", () => {
 
   test("should close page after successful render without masking result", async () => {
     const mockPage = {
-      goto: mock().mockResolvedValue({
+      goto: vi.fn().mockResolvedValue({
         status: () => 200,
         statusText: () => "OK",
       } as unknown as Response),
-      content: mock().mockResolvedValue("<!DOCTYPE html><html></html>"),
-      close: mock().mockRejectedValue(new Error("close failed")),
+      content: vi.fn().mockResolvedValue("<!DOCTYPE html><html></html>"),
+      close: vi.fn().mockRejectedValue(new Error("close failed")),
     } as unknown as Page;
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     const result = await renderPage(mockBrowser, "https://example.com");
@@ -185,11 +185,11 @@ describe("Renderer lifecycle helpers", () => {
 
   test("should preserve render error when page cleanup also fails", async () => {
     const mockPage = {
-      goto: mock().mockRejectedValue(new Error("navigation failed")),
-      close: mock().mockRejectedValue(new Error("close failed")),
+      goto: vi.fn().mockRejectedValue(new Error("navigation failed")),
+      close: vi.fn().mockRejectedValue(new Error("close failed")),
     } as unknown as Page;
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     await expect(
@@ -200,12 +200,12 @@ describe("Renderer lifecycle helpers", () => {
 
   test("should allow local file navigations without a network response", async () => {
     const mockPage = {
-      goto: mock().mockResolvedValue(null),
-      content: mock().mockResolvedValue("<!DOCTYPE html><html></html>"),
-      close: mock().mockResolvedValue(undefined),
+      goto: vi.fn().mockResolvedValue(null),
+      content: vi.fn().mockResolvedValue("<!DOCTYPE html><html></html>"),
+      close: vi.fn().mockResolvedValue(undefined),
     } as unknown as Page;
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     const result = await renderPage(mockBrowser, "file:///tmp/page.html");
@@ -216,11 +216,11 @@ describe("Renderer lifecycle helpers", () => {
 
   test("should reject HTTP navigations without a network response", async () => {
     const mockPage = {
-      goto: mock().mockResolvedValue(null),
-      close: mock().mockResolvedValue(undefined),
+      goto: vi.fn().mockResolvedValue(null),
+      close: vi.fn().mockResolvedValue(undefined),
     } as unknown as Page;
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     await expect(

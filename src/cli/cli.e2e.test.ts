@@ -1,10 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pkg from "../../package.json" with { type: "json" };
+import { RUNTIME_CMD, readFileText, spawnProcess } from "../runtime";
 
-const CLI_ENTRY = join(import.meta.dir, "..", "cli.ts");
-const FIXTURES_DIR = join(import.meta.dir, "__e2e_fixtures__");
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const CLI_ENTRY = join(HERE, "..", "cli.ts");
+const FIXTURES_DIR = join(HERE, "__e2e_fixtures__");
 
 type RunResult = {
   stdout: string;
@@ -23,7 +26,8 @@ async function runCli(
   log(`running: linkloom ${args.join(" ")}`);
 
   const start = performance.now();
-  const proc = Bun.spawn(["bun", "run", CLI_ENTRY, ...args], {
+  const [runtimeBin, ...runtimeArgs] = RUNTIME_CMD;
+  const proc = spawnProcess(runtimeBin, [...runtimeArgs, CLI_ENTRY, ...args], {
     stdout: "pipe",
     stderr: "pipe",
     stdin: options?.stdin !== undefined ? "pipe" : undefined,
@@ -35,8 +39,8 @@ async function runCli(
   }
 
   const [stdoutText, stderrText, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
+    proc.stdout ? new Response(proc.stdout).text() : "",
+    proc.stderr ? new Response(proc.stderr).text() : "",
     proc.exited,
   ]);
 
@@ -151,7 +155,7 @@ describe("html command", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toContain("Written to");
 
-    const written = await Bun.file(outputPath).text();
+    const written = await readFileText(outputPath);
     expect(written.length).toBeGreaterThan(0);
     expect(written).toContain("Hello World");
   });
@@ -228,7 +232,7 @@ describe("links command", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toContain("Written to");
 
-    const written = await Bun.file(outputPath).text();
+    const written = await readFileText(outputPath);
     const parsed = JSON.parse(written);
     expect(parsed.length).toBeGreaterThan(0);
   });

@@ -1,4 +1,4 @@
-import { describe, expect, it, test } from "bun:test";
+import { describe, expect, it, test } from "vitest";
 import { parseBraveSearchResults, searchBrave } from "./web_search";
 
 const BRAVE_RESULTS_HTML = `<!DOCTYPE html>
@@ -104,7 +104,7 @@ test("returns an empty array when no results are present", () => {
 });
 
 const liveDescribe =
-  Bun.env.LINKLOOM_LIVE_SEARCH_TEST === "1" ? describe : describe.skip;
+  process.env.LINKLOOM_LIVE_SEARCH_TEST === "1" ? describe : describe.skip;
 
 liveDescribe("live Brave search", () => {
   it("returns real Brave results for a stable query", async () => {

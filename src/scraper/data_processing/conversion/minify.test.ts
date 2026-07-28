@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { minifyHTML } from "./minify";
 
 // filepath: src/processing/minify_test.ts

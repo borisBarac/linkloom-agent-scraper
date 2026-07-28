@@ -1,4 +1,5 @@
 import { defineCommand } from "citty";
+import { readFileText } from "../../runtime";
 import {
   extractDownloadLinksFromHtml,
   extractLinks,
@@ -50,7 +51,7 @@ export default defineCommand({
       const inputIsUrl = !fileFlag && isUrl(input as string);
 
       if (fileFlag) {
-        content = await Bun.file(input as string).text();
+        content = await readFileText(input as string);
       } else if (inputIsUrl) {
         content = await renderUrlToHtml(input as string);
       }

@@ -1,7 +1,9 @@
 # LinkLoom
 
-Web scraping, Brave search, content extraction, and markdown conversion — in TypeScript/Bun.
+Web scraping, Brave search, content extraction, and markdown conversion — in TypeScript.
 Pass a URL, get clean markdown. Render JS-heavy pages. Search the web with Brave. Extract links, tables, and embeddings.
+
+Runs on both **Bun** (primary) and **Node.js ≥ 20**.
 
 ## Features
 
@@ -19,12 +21,25 @@ Pass a URL, get clean markdown. Render JS-heavy pages. Search the web with Brave
 
 ## Tech Stack
 
-Bun, Camoufox, JSDOM + Readability + Turndown, pdf.js-extract, LangChain (optional embeddings)
+Bun or Node.js, Camoufox, JSDOM + Readability + Turndown, pdf.js-extract, LangChain (optional embeddings). Tests run on [Vitest](https://vitest.dev) under either runtime.
 
 ## Install
 
 ```bash
 bun add @boris.barac/linkloom
+# or
+npm install @boris.barac/linkloom
+```
+
+## Runtime support
+
+The package ships pre-built ESM (`dist/`) that runs on both Bun and Node.js ≥ 20.
+
+From source, Bun executes `.ts` directly; Node uses `tsx` (installed as a dev dependency):
+
+```bash
+bun run src/cli.ts scrape https://example.com        # Bun (direct)
+node --import tsx src/cli.ts scrape https://example.com  # Node
 ```
 
 ## Camoufox Setup
@@ -41,10 +56,11 @@ If Camoufox aborts with `SIGABRT` in the Codex macOS sandbox, re-run browser-bac
 
 Use `bun run browser:path` to print the installed Camoufox path.
 
-## CLI Usage (via bunx)
+## CLI Usage
 
 ```bash
 bunx @boris.barac/linkloom scrape https://example.com
+npx @boris.barac/linkloom scrape https://example.com
 bunx @boris.barac/linkloom mcp
 ```
 
@@ -75,13 +91,18 @@ cp env.example .env
 
 ## Scripts (development)
 
+Bun is the primary dev driver; equivalent Node variants are provided where useful.
+
 | Command | Description |
 |---|---|
-| `bun run start` | Run the entry point |
-| `bun run cli` | Run the CLI |
-| `bun run mcp` | Run the MCP server |
+| `bun run build` | Build ESM to `dist/` (tsup) — required before publishing/`npx` |
+| `bun run start` | Run the entry point (Bun) |
+| `bun run start:node` | Run the entry point (Node via tsx) |
+| `bun run cli` / `cli:node` | Run the CLI |
+| `bun run mcp` / `mcp:node` | Run the MCP server |
 | `bun run check` | Format + lint (biome) |
 | `bun run type_check` | TypeScript type check |
 | `bun run setup:browser` | Download the Camoufox browser + GeoIP DB and re-sign the app bundle on macOS |
 | `bun run browser:path` | Print the local Camoufox install path |
-| `bun test` | Run tests |
+| `bun run test` | Run tests (vitest) |
+| `bun run test:watch` | Run tests in watch mode |

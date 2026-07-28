@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
-    "types": ["bun"],
+    "types": ["node"],
+    "ignoreDeprecations": "6.0",
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",

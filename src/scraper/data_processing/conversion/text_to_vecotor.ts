@@ -22,7 +22,9 @@ export const textToVector = async (
   const provider: ModelProvider = options?.provider || "openai"; // Default to OpenAI if not specified
   const apiKey =
     options?.apiKey ||
-    (provider === "openai" ? Bun.env.OPENAI_API_KEY : Bun.env.GEMINI_API_KEY);
+    (provider === "openai"
+      ? process.env.OPENAI_API_KEY
+      : process.env.GEMINI_API_KEY);
 
   let model: EmbeddingModelProviderType;
 

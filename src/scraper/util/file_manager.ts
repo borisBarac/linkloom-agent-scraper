@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import fsPromises from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import axios from "axios";
 import { PDF_DOWNLOAD_TIMEOUT, TEMP_DIR_PATH } from "../../app_config";
+import { writeFile } from "../../runtime";
 
 // Ensure temp directory exists
 if (!existsSync(TEMP_DIR_PATH)) {
@@ -15,7 +16,7 @@ export const saveToTempDir = (
   filename: string,
 ): string => {
   const filePath = join(TEMP_DIR_PATH, filename);
-  Bun.write(filePath, data);
+  writeFileSync(filePath, data);
   return filePath;
 };
 
@@ -79,4 +80,4 @@ export const cleanTempDir = async (maxAgeDays: number): Promise<void> => {
 export const saveImageBuffer = (
   buffer: Buffer | ArrayBuffer | Uint8Array,
   filePath: string,
-): Promise<string> => Bun.write(filePath, buffer).then(() => filePath);
+): Promise<string> => writeFile(filePath, buffer).then(() => filePath);

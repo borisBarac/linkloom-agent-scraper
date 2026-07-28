@@ -1,4 +1,5 @@
 import { defineCommand } from "citty";
+import { readFileArrayBuffer } from "../../runtime";
 import { convertPdfToMarkdown } from "../../scraper/data_processing/conversion/pdf_converter";
 import { writeOutput } from "../output";
 
@@ -22,7 +23,7 @@ export default defineCommand({
   async run(ctx) {
     const { file, output } = ctx.args;
     try {
-      const arrayBuffer = await Bun.file(file as string).arrayBuffer();
+      const arrayBuffer = await readFileArrayBuffer(file as string);
       const buffer = Buffer.from(arrayBuffer);
       const markdown = await convertPdfToMarkdown(buffer);
       await writeOutput(markdown, output);

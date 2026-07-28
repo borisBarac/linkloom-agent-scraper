@@ -1,5 +1,5 @@
-import { describe, expect, mock, test } from "bun:test";
 import type { Browser, Page } from "playwright";
+import { describe, expect, test, vi } from "vitest";
 import {
   extractTableData,
   extractTableDataFromPage,
@@ -83,7 +83,7 @@ describe("extractTableDataFromPage", () => {
     ];
 
     const mockPage = {
-      evaluate: mock().mockResolvedValue(mockTableData),
+      evaluate: vi.fn().mockResolvedValue(mockTableData),
     } as unknown as Page;
 
     const result = await extractTableDataFromPage(mockPage, "#testTable");
@@ -97,7 +97,7 @@ describe("extractTableDataFromPage", () => {
 
   test("should return empty array when no tables found", async () => {
     const mockPage = {
-      evaluate: mock().mockResolvedValue([]),
+      evaluate: vi.fn().mockResolvedValue([]),
     } as unknown as Page;
 
     const result = await extractTableDataFromPage(mockPage, "#nonexistent");
@@ -113,7 +113,7 @@ describe("extractTableDataFromPage", () => {
     const mockTableData: TableData[] = [{}, {}]; // No headers, just empty objects
 
     const mockPage = {
-      evaluate: mock().mockResolvedValue(mockTableData),
+      evaluate: vi.fn().mockResolvedValue(mockTableData),
     } as unknown as Page;
 
     const result = await extractTableDataFromPage(mockPage, "table");
@@ -129,7 +129,7 @@ describe("extractTableDataFromPage", () => {
     ];
 
     const mockPage = {
-      evaluate: mock().mockResolvedValue(mockCombinedData),
+      evaluate: vi.fn().mockResolvedValue(mockCombinedData),
     } as unknown as Page;
 
     const result = await extractTableDataFromPage(mockPage, ".data-table");
@@ -139,7 +139,7 @@ describe("extractTableDataFromPage", () => {
 
   test("should handle page.evaluate errors", async () => {
     const mockPage = {
-      evaluate: mock().mockRejectedValue(new Error("DOM evaluation failed")),
+      evaluate: vi.fn().mockRejectedValue(new Error("DOM evaluation failed")),
     } as unknown as Page;
 
     await expect(
@@ -153,7 +153,7 @@ describe("extractTableDataFromPage", () => {
     ];
 
     const mockPage = {
-      evaluate: mock().mockResolvedValue(mockTableData),
+      evaluate: vi.fn().mockResolvedValue(mockTableData),
     } as unknown as Page;
 
     const result = await extractTableDataFromPage(mockPage, "#specialTable");
@@ -170,13 +170,13 @@ describe("extractTableData", () => {
     ];
 
     const mockPage = {
-      goto: mock().mockResolvedValue(undefined),
-      close: mock().mockResolvedValue(undefined),
-      evaluate: mock().mockResolvedValue(mockTableData),
+      goto: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      evaluate: vi.fn().mockResolvedValue(mockTableData),
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     const result = await extractTableData(
@@ -202,12 +202,12 @@ describe("extractTableData", () => {
     const events: string[] = [];
 
     const mockPage = {
-      goto: mock().mockResolvedValue(undefined),
-      close: mock(() => {
+      goto: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn(() => {
         events.push("close");
         return Promise.resolve();
       }),
-      evaluate: mock(async () => {
+      evaluate: vi.fn(async () => {
         events.push("evaluate:start");
         await new Promise((resolve) => setTimeout(resolve, 1));
         events.push("evaluate:end");
@@ -216,7 +216,7 @@ describe("extractTableData", () => {
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     const result = await extractTableData(
@@ -231,12 +231,12 @@ describe("extractTableData", () => {
 
   test("should close page even if navigation fails", async () => {
     const mockPage = {
-      goto: mock().mockRejectedValue(new Error("Navigation timeout")),
-      close: mock().mockResolvedValue(undefined),
+      goto: vi.fn().mockRejectedValue(new Error("Navigation timeout")),
+      close: vi.fn().mockResolvedValue(undefined),
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     await expect(
@@ -248,13 +248,13 @@ describe("extractTableData", () => {
 
   test("should close page even if extraction fails", async () => {
     const mockPage = {
-      goto: mock().mockResolvedValue(undefined),
-      close: mock().mockResolvedValue(undefined),
-      evaluate: mock().mockRejectedValue(new Error("Extraction failed")),
+      goto: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      evaluate: vi.fn().mockRejectedValue(new Error("Extraction failed")),
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     await expect(
@@ -266,7 +266,7 @@ describe("extractTableData", () => {
 
   test("should handle browser.newPage failure", async () => {
     const mockBrowser = {
-      newPage: mock().mockRejectedValue(new Error("Failed to create page")),
+      newPage: vi.fn().mockRejectedValue(new Error("Failed to create page")),
     } as unknown as Browser;
 
     await expect(
@@ -278,13 +278,13 @@ describe("extractTableData", () => {
     const mockTableData: TableData[] = [{ Test: "Data" }];
 
     const mockPageWithoutClose = {
-      goto: mock().mockResolvedValue(undefined),
-      evaluate: mock().mockResolvedValue(mockTableData),
+      goto: vi.fn().mockResolvedValue(undefined),
+      evaluate: vi.fn().mockResolvedValue(mockTableData),
       // Note: no close method
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPageWithoutClose),
+      newPage: vi.fn().mockResolvedValue(mockPageWithoutClose),
     } as unknown as Browser;
 
     const result = await extractTableData(
@@ -301,13 +301,13 @@ describe("extractTableData", () => {
     const mockTableData: TableData[] = [{ Test: "Data" }];
 
     const mockPage = {
-      goto: mock().mockResolvedValue(undefined),
-      evaluate: mock().mockResolvedValue(mockTableData),
-      close: mock().mockRejectedValue(new Error("Failed to close")),
+      goto: vi.fn().mockResolvedValue(undefined),
+      evaluate: vi.fn().mockResolvedValue(mockTableData),
+      close: vi.fn().mockRejectedValue(new Error("Failed to close")),
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     const result = await extractTableData(
@@ -322,13 +322,13 @@ describe("extractTableData", () => {
 
   test("should preserve extraction error when page.close also fails", async () => {
     const mockPage = {
-      goto: mock().mockResolvedValue(undefined),
-      evaluate: mock().mockRejectedValue(new Error("Extraction failed")),
-      close: mock().mockRejectedValue(new Error("Failed to close")),
+      goto: vi.fn().mockResolvedValue(undefined),
+      evaluate: vi.fn().mockRejectedValue(new Error("Extraction failed")),
+      close: vi.fn().mockRejectedValue(new Error("Failed to close")),
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     await expect(
@@ -339,13 +339,13 @@ describe("extractTableData", () => {
 
   test("should return empty array when no tables found", async () => {
     const mockPage = {
-      goto: mock().mockResolvedValue(undefined),
-      close: mock().mockResolvedValue(undefined),
-      evaluate: mock().mockResolvedValue([]),
+      goto: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      evaluate: vi.fn().mockResolvedValue([]),
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     const result = await extractTableData(
@@ -362,13 +362,13 @@ describe("extractTableData", () => {
     const mockTableData: TableData[] = [{ Dynamic: "Content" }];
 
     const mockPage = {
-      goto: mock().mockResolvedValue(undefined),
-      close: mock().mockResolvedValue(undefined),
-      evaluate: mock().mockResolvedValue(mockTableData),
+      goto: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      evaluate: vi.fn().mockResolvedValue(mockTableData),
     } as unknown as Page;
 
     const mockBrowser = {
-      newPage: mock().mockResolvedValue(mockPage),
+      newPage: vi.fn().mockResolvedValue(mockPage),
     } as unknown as Browser;
 
     await extractTableData(mockBrowser, "https://spa-app.com", "table");

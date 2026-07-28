@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { readFileText } from "../../runtime";
 import {
   extractDownloadLinksFromHtml,
   extractLinks,
@@ -33,7 +34,7 @@ export const registerLinksTool = (server: McpServer): void => {
       try {
         let content: string;
         if (isFile) {
-          content = await Bun.file(input).text();
+          content = await readFileText(input);
         } else {
           content = input;
         }

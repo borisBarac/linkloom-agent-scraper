@@ -1,18 +1,22 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test, vi } from "vitest";
 
-const mockedResults = [
-  {
-    title: "OpenAI",
-    url: "https://openai.com",
-    description: "AI research and deployment company.",
-    source: "openai.com",
-    engine: "brave" as const,
-  },
-];
+const { mockedResults, searchWebMock } = vi.hoisted(() => {
+  const mockedResults = [
+    {
+      title: "OpenAI",
+      url: "https://openai.com",
+      description: "AI research and deployment company.",
+      source: "openai.com",
+      engine: "brave" as const,
+    },
+  ];
+  return {
+    mockedResults,
+    searchWebMock: vi.fn(async () => mockedResults),
+  };
+});
 
-const searchWebMock = mock(async () => mockedResults);
-
-mock.module("../../scraper/data_processing/extraction/web_search", () => ({
+vi.mock("../../scraper/data_processing/extraction/web_search", () => ({
   searchWeb: searchWebMock,
 }));
 
@@ -23,12 +27,16 @@ test("registerSearchTool returns JSON search results", async () => {
     | {
         name: string;
         config: { title: string; description: string };
-        handler: (args: { query: string; limit?: number; engine?: "brave" }) => Promise<unknown>;
+        handler: (args: {
+          query: string;
+          limit?: number;
+          engine?: "brave";
+        }) => Promise<unknown>;
       }
     | undefined;
 
   const server = {
-    registerTool: mock((name, config, handler) => {
+    registerTool: vi.fn((name, config, handler) => {
       registeredTool = { name, config, handler };
     }),
   };

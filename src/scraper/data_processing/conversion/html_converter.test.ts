@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { cleanHtmlToMarkdown } from "./html_converter";
 
 // HTML to Markdown Tests
@@ -51,7 +51,9 @@ test("cleanHtmlToMarkdown - handles JS rendering gracefully", () => {
 </html>
   `;
   const result = cleanHtmlToMarkdown(html, { runJS: true });
-  // Should extract the static content even if JS doesn't run
+  // With runJS enabled, the inline script executes and replaces the static
+  // content with "Dynamic content". The static <h1> outside the modified
+  // container survives.
   expect(result).toContain("A List of Fruits");
-  expect(result).toContain("Static content");
+  expect(result).toContain("Dynamic content");
 });

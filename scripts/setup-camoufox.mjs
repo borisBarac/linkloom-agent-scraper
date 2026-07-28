@@ -17,7 +17,7 @@ function camoufoxCli(args) {
       throw error;
     }
 
-    return execFileSync(process.execPath, ["x", "camoufox-js", ...args], {
+    return execFileSync("npx", ["camoufox-js", ...args], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "inherit"],
     });

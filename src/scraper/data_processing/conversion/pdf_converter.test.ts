@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { ScrapperError } from "../../types/internal";
 import { convertPdfToMarkdown, convertPdfToText } from "./pdf_converter";
 
