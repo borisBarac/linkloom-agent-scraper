@@ -1,6 +1,6 @@
 {
   "name": "@boris.barac/linkloom",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Web scraping, Brave search, content extraction, and markdown conversion — in TypeScript (Bun & Node.js)",
   "type": "module",
   "main": "dist/index.js",
