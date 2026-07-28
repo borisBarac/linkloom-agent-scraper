@@ -10,7 +10,15 @@ A Model Context Protocol server exposing LinkLoom's scraping, conversion, and ex
 bun run mcp
 ```
 
-The server communicates over stdio — it reads JSON-RPC from stdin and writes responses to stdout. You don't run it directly; MCP clients spawn it as a child process.
+The server uses stdio by default. It can also expose the MCP Streamable HTTP
+transport.
+
+```bash
+bun run mcp --transport http --host 127.0.0.1 --port 3000
+```
+
+The MCP endpoint is `http://127.0.0.1:3000/mcp`. The health endpoint is
+`http://127.0.0.1:3000/health`.
 
 ## Available Tools
 

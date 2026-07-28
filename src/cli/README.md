@@ -125,4 +125,7 @@ Start the MCP server. See [MCP Server docs](../mcp/README.md) for details.
 ```bash
 bunx @boris.barac/linkloom mcp
 bunx @boris.barac/linkloom-mcp
+
+# Streamable HTTP
+bunx @boris.barac/linkloom mcp --transport http --port 3000
 ```

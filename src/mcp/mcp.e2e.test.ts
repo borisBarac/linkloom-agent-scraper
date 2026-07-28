@@ -1,9 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const CLI_ENTRY = `${import.meta.dir}/../cli.ts`;
 const FIXTURES_DIR = join(import.meta.dir, "__e2e_fixtures__");
@@ -129,6 +131,22 @@ async function connectMcpServer() {
   return client;
 }
 
+async function getAvailablePort() {
+  return new Promise<number>((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      if (!address || typeof address === "string") {
+        server.close();
+        reject(new Error("Failed to allocate an HTTP test port"));
+        return;
+      }
+      server.close(() => resolve(address.port));
+    });
+  });
+}
+
 async function withMcpServer<T>(run: (mcp: Client) => Promise<T>): Promise<T> {
   const mcp = await connectMcpServer();
 
@@ -217,4 +235,57 @@ describe("MCP server", () => {
       expect(scrape).toContain("Dummy PDF file");
     });
   }, 30000);
+
+  it("starts through the CLI and serves tools over Streamable HTTP", async () => {
+    const port = await getAvailablePort();
+    const process = Bun.spawn(
+      [
+        "bun",
+        "run",
+        CLI_ENTRY,
+        "mcp",
+        "--transport",
+        "http",
+        "--port",
+        `${port}`,
+      ],
+      { stdout: "ignore", stderr: "pipe" },
+    );
+
+    try {
+      const healthUrl = `http://127.0.0.1:${port}/health`;
+      let healthy = false;
+      for (let attempt = 0; attempt < 50; attempt++) {
+        try {
+          healthy = (await fetch(healthUrl)).ok;
+          if (healthy) break;
+        } catch {
+          await Bun.sleep(50);
+        }
+      }
+      expect(healthy).toBe(true);
+
+      client = new Client({
+        name: "linkloom-mcp-http-e2e",
+        version: "0.0.0",
+      });
+      await client.connect(
+        new StreamableHTTPClientTransport(
+          new URL(`http://127.0.0.1:${port}/mcp`),
+        ),
+      );
+
+      const tools = await client.listTools();
+      expect(tools.tools).toHaveLength(7);
+      expect(
+        await callToolText(client, "html_to_markdown", {
+          html: "<h1>HTTP works</h1>",
+        }),
+      ).toBe("## HTTP works");
+    } finally {
+      await closeMcpClient();
+      process.kill();
+      await process.exited;
+    }
+  }, 10000);
 });
