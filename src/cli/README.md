@@ -1,15 +1,17 @@
 # CLI Reference
 
-## Using via bunx (no install required)
+## Using via bunx / npx (no install required)
 
 ```bash
-bunx @boris.barac/linkloom <command> [options]
+bunx @boris.barac/linkloom <command> [options]   # Bun
+npx @boris.barac/linkloom <command> [options]     # Node.js
 ```
 
 ## Development (from source)
 
 ```bash
-bun run cli <command> [options]
+bun run cli <command> [options]          # Bun
+node --import tsx src/cli.ts <command>   # Node.js
 ```
 
 ## Commands

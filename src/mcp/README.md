@@ -7,7 +7,9 @@ A Model Context Protocol server exposing LinkLoom's scraping, conversion, and ex
 ## Quick Start
 
 ```bash
-bun run mcp
+bun run mcp          # Bun
+# or
+node --import tsx src/cli.ts mcp   # Node.js
 ```
 
 The server uses stdio by default. It can also expose the MCP Streamable HTTP
@@ -35,20 +37,21 @@ The MCP endpoint is `http://127.0.0.1:3000/mcp`. The health endpoint is
 ## Usage
 
 ```bash
-bunx @boris.barac/linkloom mcp
+bunx @boris.barac/linkloom mcp     # Bun
+npx @boris.barac/linkloom mcp      # Node.js
 ```
 
 Or from source:
 
 ```bash
-bun run cli mcp      # via CLI subcommand
-bun run mcp          # via script shortcut
-bun run src/mcp.ts   # via entry point
+bun run cli mcp             # via CLI subcommand (Bun)
+bun run mcp                 # via script shortcut (Bun)
+node --import tsx src/mcp.ts   # via entry point (Node.js)
 ```
 
 ## Client Configuration
 
-Add one of these to your MCP client's config file.
+Add one of these to your MCP client's config file. Use `bun x` if you have Bun installed, or `npx` for a Node.js-only setup — both fetch and run the published package.
 
 ### Claude Desktop
 
@@ -65,6 +68,19 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS):
 }
 ```
 
+Node.js-only:
+
+```json
+{
+  "mcpServers": {
+    "linkloom": {
+      "command": "npx",
+      "args": ["-y", "@boris.barac/linkloom", "mcp"]
+    }
+  }
+}
+```
+
 ### Cursor
 
 Add to `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` globally:
@@ -73,8 +89,8 @@ Add to `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` globally:
 {
   "mcpServers": {
     "linkloom": {
-      "command": "bun",
-      "args": ["x", "@boris.barac/linkloom", "mcp"]
+      "command": "npx",
+      "args": ["-y", "@boris.barac/linkloom", "mcp"]
     }
   }
 }
@@ -82,11 +98,16 @@ Add to `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` globally:
 
 ### Any MCP Client
 
-The server is a standard stdio MCP server. Point your client at:
+The server is a standard stdio MCP server. Point your client at one of:
 
 ```
+# Bun
 command: bun
-args: ["x", "@boris.barac/linkloom", "mcp"]
+args:    ["x", "@boris.barac/linkloom", "mcp"]
+
+# Node.js
+command: npx
+args:    ["-y", "@boris.barac/linkloom", "mcp"]
 ```
 
 ## MCP Inspector

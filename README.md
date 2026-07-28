@@ -5,6 +5,11 @@ Pass a URL, get clean markdown. Render JS-heavy pages. Search the web with Brave
 
 Runs on both **Bun** (primary) and **Node.js ≥ 20**.
 
+## Requirements
+
+- **Bun ≥ 1** _or_ **Node.js ≥ 20** — pick either runtime
+- Headless rendering additionally requires [Camoufox](#camoufox-setup) (fetches its own browser binary)
+
 ## Features
 
 - **URL to Markdown** — pass any URL, get clean markdown back. Auto-detects HTML pages vs PDF files
@@ -31,9 +36,36 @@ bun add @boris.barac/linkloom
 npm install @boris.barac/linkloom
 ```
 
+## Quick start
+
+### CLI (no install)
+
+```bash
+bunx @boris.barac/linkloom scrape https://example.com        # Bun
+npx @boris.barac/linkloom scrape https://example.com         # Node.js
+```
+
+### Library
+
+```ts
+import { convertLinkToMarkdown } from "@boris.barac/linkloom";
+
+const markdown = await convertLinkToMarkdown("https://example.com");
+console.log(markdown);
+```
+
+### MCP server
+
+```bash
+bunx @boris.barac/linkloom mcp        # Bun
+npx @boris.barac/linkloom mcp         # Node.js
+```
+
+See the [MCP Server docs](src/mcp/README.md) for Claude Desktop / Cursor client config.
+
 ## Runtime support
 
-The package ships pre-built ESM (`dist/`) that runs on both Bun and Node.js ≥ 20.
+The package ships pre-built ESM (`dist/`) that runs on both Bun and Node.js ≥ 20 — no bundler or TypeScript compiler required at install time.
 
 From source, Bun executes `.ts` directly; Node uses `tsx` (installed as a dev dependency):
 
@@ -58,13 +90,7 @@ Use `bun run browser:path` to print the installed Camoufox path.
 
 ## CLI Usage
 
-```bash
-bunx @boris.barac/linkloom scrape https://example.com
-npx @boris.barac/linkloom scrape https://example.com
-bunx @boris.barac/linkloom mcp
-```
-
-See the [CLI Reference](src/cli/README.md) for all commands and flags.
+The CLI exposes every feature as a subcommand. See the [CLI Reference](src/cli/README.md) for all commands and flags (`scrape`, `html`, `pdf`, `render`, `links`, `search`, `tables`, `mcp`).
 
 ## Documentation
 | Document | Description |
@@ -84,8 +110,10 @@ cp env.example .env
 | `PAGE_LOAD_TIMEOUT` | No | `10000` | Browser page load timeout (ms) |
 | `FRAME_TIMEOUT` | No | `5000` | iframe load timeout (ms) |
 | `PDF_DOWNLOAD_TIMEOUT` | No | `30000` | PDF download timeout (ms) |
+| `PROXY_URL` | No | — | Proxy endpoint (`http://user:pass@host:port` or `socks5://host:port`) |
 | `OPENAI_API_KEY` | Yes\* | — | Required for `textToVector` with OpenAI |
 | `GEMINI_API_KEY` | Yes\* | — | Required for `textToVector` with Gemini |
+| `LINKLOOM_DEBUG` | No | — | Set to `1` (or `DEBUG=linkloom`) to log non-fatal cleanup failures |
 
 > \* Only needed if you use the `textToVector` embedding feature. The core scraping and conversion pipeline works without any API keys.
 
@@ -106,3 +134,15 @@ Bun is the primary dev driver; equivalent Node variants are provided where usefu
 | `bun run browser:path` | Print the local Camoufox install path |
 | `bun run test` | Run tests (vitest) |
 | `bun run test:watch` | Run tests in watch mode |
+
+## Publishing
+
+The published artifact is the pre-built ESM in `dist/` (built by `tsup`). `npm publish` automatically runs the build via the `prepublishOnly` hook — no Bun required to publish.
+
+```bash
+npm publish --access public
+```
+
+## License
+
+[MIT](LICENSE) © Boris Barac
