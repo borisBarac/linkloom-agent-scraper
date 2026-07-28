@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { Readable } from "node:stream";
 import { text as streamText } from "node:stream/consumers";
+import { fileURLToPath } from "node:url";
 
 const globalWithBun = globalThis as unknown as { Bun?: unknown };
 
@@ -8,18 +10,33 @@ const isBun = typeof globalWithBun.Bun !== "undefined";
 
 export const IS_BUN = isBun;
 
-export const isMainModule = (metaUrl: string): boolean => {
-  if (isBun) {
-    // Bun exposes import.meta.main directly.
-    try {
-      return Boolean((import.meta as { main?: boolean }).main);
-    } catch {
-      // fall through to the generic check
-    }
-  }
-  if (!process.argv[1]) return false;
+const resolveRealPath = (urlOrPath: string): string | null => {
   try {
-    return metaUrl === new URL(process.argv[1], "file://").href;
+    const fsPath = urlOrPath.startsWith("file://")
+      ? fileURLToPath(urlOrPath)
+      : urlOrPath;
+    return realpathSync(fsPath);
+  } catch {
+    return null;
+  }
+};
+
+export const isMainModule = (metaUrl: string): boolean => {
+  const entryArg = process.argv[1];
+  if (!entryArg) return false;
+
+  // Resolve symlinks on both sides so npm `.bin/` symlinks and realpathed
+  // entry points compare equal to the caller's import.meta.url. Works on both
+  // Bun (argv[1] is already the resolved entry) and Node.
+  const entryReal = resolveRealPath(entryArg);
+  const callerReal = resolveRealPath(metaUrl);
+  if (entryReal && callerReal) {
+    return entryReal === callerReal;
+  }
+
+  // Fallback: best-effort URL/string compare if realpath fails on either side.
+  try {
+    return metaUrl === new URL(entryArg, "file://").href;
   } catch {
     return false;
   }

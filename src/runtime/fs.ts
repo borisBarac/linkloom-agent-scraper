@@ -16,4 +16,14 @@ export const readFileArrayBuffer = async (
 export const writeFile = (
   path: string,
   data: string | Buffer | ArrayBuffer | Uint8Array,
-): Promise<void> => fsPromises.writeFile(path, data as NodeJS.ArrayBufferView);
+): Promise<void> => {
+  // Node's fsPromises.writeFile rejects a raw ArrayBuffer (ERR_INVALID_ARG_TYPE);
+  // wrap it in a Buffer. Buffers and Uint8Arrays pass through unchanged.
+  const payload: string | Buffer | Uint8Array =
+    typeof data === "string" ||
+    data instanceof Uint8Array ||
+    Buffer.isBuffer(data)
+      ? data
+      : Buffer.from(data);
+  return fsPromises.writeFile(path, payload);
+};
